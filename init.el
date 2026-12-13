@@ -1,0 +1,120 @@
+;;; init.el --- Main configuration -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; Base configuration for general and agentic development.
+;; Requires Emacs 29+ (built-in `use-package').
+
+;;; Code:
+
+;;;; Startup housekeeping
+
+;; Restore GC and file handlers deferred in early-init.el once started.
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq gc-cons-threshold (* 64 1024 1024)
+                  gc-cons-percentage 0.1
+                  file-name-handler-alist my--file-name-handler-alist)
+            (message "Emacs ready in %s with %d GCs."
+                     (emacs-init-time "%.2fs") gcs-done)))
+
+;; Keep Customize's writes out of init.el.
+(setq custom-file (locate-user-emacs-file "custom.el"))
+(when (file-exists-p custom-file)
+  (load custom-file nil 'nomessage))
+
+;;;; Package management
+
+(require 'package)
+(setq package-archives
+      '(("gnu"    . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+        ("melpa"  . "https://melpa.org/packages/"))
+      package-archive-priorities
+      '(("gnu" . 30) ("nongnu" . 20) ("melpa" . 10)))
+(package-initialize)
+
+(require 'use-package)
+(setq use-package-always-ensure t
+      use-package-expand-minimally t)
+
+;;;; Core defaults
+
+(use-package emacs
+  :ensure nil
+  :custom
+  ;; Files
+  (make-backup-files nil)
+  (auto-save-default t)
+  (create-lockfiles nil)
+  (global-auto-revert-non-file-buffers t)
+  ;; Editing
+  (indent-tabs-mode nil)
+  (tab-width 4)
+  (require-final-newline t)
+  (sentence-end-double-space nil)
+  ;; UI
+  (use-short-answers t)
+  (ring-bell-function #'ignore)
+  (scroll-conservatively 101)
+  (scroll-margin 2)
+  :config
+  (global-auto-revert-mode 1)   ; pick up changes made on disk (e.g. by agents)
+  (column-number-mode 1)
+  (show-paren-mode 1)
+  (delete-selection-mode 1)
+  (savehist-mode 1)
+  (save-place-mode 1)
+  (recentf-mode 1))
+
+;;;; Server
+
+;; Start a server so `emacsclient' (editors, git, agents) can reach this
+;; session.  Skipped when one is already running, e.g. under --daemon.
+(use-package server
+  :ensure nil
+  :hook (after-init . my-server-start-maybe)
+  :preface
+  (defun my-server-start-maybe ()
+    "Start the Emacs server unless one is already running."
+    (require 'server)
+    (unless (server-running-p)
+      (server-start))))
+
+;;;; Line numbers
+
+(use-package display-line-numbers
+  :ensure nil
+  :hook ((prog-mode text-mode conf-mode) . display-line-numbers-mode)
+  :custom
+  (display-line-numbers-width 3)
+  (display-line-numbers-grow-only t))
+
+;;;; Theme
+
+(use-package gruvbox-theme
+  :config
+  (load-theme 'gruvbox-dark-medium t))
+
+;;;; Agents
+
+;; Make user-installed tools (claude, claude-agent-acp) visible to Emacs
+;; even when started as a daemon with a minimal environment.
+(let ((local-bin (expand-file-name "~/.local/bin")))
+  (add-to-list 'exec-path local-bin)
+  (unless (member local-bin (split-string (or (getenv "PATH") "") path-separator))
+    (setenv "PATH" (concat local-bin path-separator (getenv "PATH")))))
+
+;; agent-shell: chat with coding agents over ACP (Agent Client Protocol).
+;; Claude Code needs the adapter:
+;;   npm install -g --prefix ~/.local @agentclientprotocol/claude-agent-acp
+(use-package agent-shell
+  :commands (agent-shell agent-shell-anthropic-start-claude-code)
+  :bind ("C-c a" . agent-shell)
+  :config
+  ;; Reuse the Claude Code CLI login (subscription), no API key needed.
+  (setq agent-shell-anthropic-authentication
+        (agent-shell-anthropic-make-authentication :login t)
+        agent-shell-preferred-agent-config
+        (agent-shell-anthropic-make-claude-code-config)))
+
+;;; init.el ends here
