@@ -10,6 +10,7 @@ A small Emacs configuration for general and agentic development.
 - Starts a server automatically for `emacsclient`
 - [agent-shell](https://github.com/xenodium/agent-shell) for Claude Code inside Emacs (`C-c a`)
 - [Magit](https://magit.vc) for Git (`C-c g`)
+- Markdown highlighting, with code blocks coloured in their own language
 - Tree-sitter modes for better highlighting and indentation, with grammars installed on first use
 - Eglot language-server support (starts by itself for Go, Rust, PHP and TypeScript)
 

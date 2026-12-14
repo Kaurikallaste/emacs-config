@@ -102,6 +102,16 @@
 (use-package magit
   :bind ("C-c g" . magit-status))
 
+;;;; Markdown
+
+;; markdown-mode: highlighting for .md files (headings, emphasis, links,
+;; lists), with code blocks coloured in their own language.  Works the
+;; same on Emacs 30 and 31 and needs no tree-sitter grammar.
+(use-package markdown-mode
+  :custom
+  (markdown-fontify-code-blocks-natively t)
+  (markdown-header-scaling t))
+
 ;;;; Code intelligence
 
 ;; Tree-sitter major modes (e.g. `python-ts-mode') parse code properly,
