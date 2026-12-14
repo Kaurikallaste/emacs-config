@@ -11,6 +11,7 @@
 /url/
 /tree-sitter/
 /projects
+/projects.eld
 /bookmarks
 *.elc
 *~
