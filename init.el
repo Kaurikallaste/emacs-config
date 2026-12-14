@@ -95,6 +95,32 @@
   :config
   (load-theme 'gruvbox-dark-medium t))
 
+;;;; Buffers
+
+;; ibuffer on C-x C-b: buffers grouped by kind, with internal *...* log
+;; buffers hidden.  `/ /' shows all buffers again; `m' marks, `D' kills.
+(use-package ibuffer
+  :ensure nil
+  :bind ("C-x C-b" . ibuffer)
+  :hook (ibuffer-mode . my-ibuffer-setup)
+  :custom
+  (ibuffer-show-empty-filter-groups nil)
+  (ibuffer-saved-filter-groups
+   '(("default"
+      ("Agents" (mode . agent-shell-mode))
+      ("Magit" (or (name . "\\`magit") (name . "\\`COMMIT_EDITMSG\\'")))
+      ("Compilation" (or (mode . compilation-mode) (mode . grep-mode)))
+      ("Files" (visiting-file)))))
+  :preface
+  (defun my-ibuffer-setup ()
+    "Group buffers and hide internal ones in a new ibuffer."
+    (setq ibuffer-filtering-qualifiers
+          '((not (or (and (starred-name)
+                          (not (or (mode . compilation-mode)
+                                   (mode . grep-mode))))
+                     (name . "\\`acp-client-stderr")))))
+    (ibuffer-switch-to-saved-filter-groups "default")))
+
 ;;;; Version control
 
 ;; Magit: a full Git interface.  `C-c g' opens the status buffer for the
