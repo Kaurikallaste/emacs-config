@@ -1,5 +1,5 @@
 {
   "name": "emacs",
-  "description": "Skills about this Emacs setup and agent-shell",
+  "description": "How to work with the user while they develop in Emacs",
   "version": "0.1.0"
 }

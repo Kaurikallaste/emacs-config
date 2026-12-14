@@ -177,8 +177,8 @@
   ;; Reuse the Claude Code CLI login (subscription), no API key needed.
   (setq agent-shell-anthropic-authentication
         (agent-shell-anthropic-make-authentication :login t))
-  ;; Load the plugin in ~/.emacs.d/claude/ (skills about this Emacs setup)
-  ;; in every Claude session, whatever its directory.
+  ;; Load the plugin in ~/.emacs.d/claude/ (skills on how to work with me
+  ;; in Emacs) in every Claude session, whatever its directory.
   ;; claude-agent-acp passes `_meta.claudeCode.options' to the Agent SDK.
   (setq agent-shell-preferred-agent-config
         (cons `(:session-meta
