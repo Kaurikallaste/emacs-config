@@ -158,6 +158,25 @@
                       ,(expand-file-name
                         "~/.local/lib/node_modules/typescript/lib")))))))
 
+;;;; Completion
+
+;; Corfu: a completion popup at point while typing, fed by eglot (or any
+;; mode with completion).  TAB/RET insert, C-n/C-p or arrows move, C-g
+;; closes.  The popupinfo extension shows docs next to the candidate.
+(use-package corfu
+  :custom
+  (corfu-auto t)                ; pop up without pressing a key
+  (corfu-auto-delay 0.2)
+  (corfu-auto-prefix 2)         ; after 2 characters
+  (corfu-cycle t)               ; wrap around at the ends of the list
+  (corfu-popupinfo-delay '(0.5 . 0.2))
+  :init
+  (global-corfu-mode 1)
+  (corfu-popupinfo-mode 1))
+
+;; TAB indents, or completes when the line is already indented.
+(setq tab-always-indent 'complete)
+
 ;;;; Agents
 
 ;; Make user-installed tools (claude, claude-agent-acp) visible to Emacs
