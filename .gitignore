@@ -9,6 +9,7 @@
 /transient/
 /tramp
 /url/
+/tree-sitter/
 /projects
 /bookmarks
 *.elc

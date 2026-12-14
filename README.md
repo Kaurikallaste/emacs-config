@@ -9,6 +9,9 @@ A small Emacs configuration for general and agentic development.
 - Auto-revert, so files changed on disk (for example by an agent) reload automatically
 - Starts a server automatically for `emacsclient`
 - [agent-shell](https://github.com/xenodium/agent-shell) for Claude Code inside Emacs (`C-c a`)
+- [Magit](https://magit.vc) for Git (`C-c g`)
+- Tree-sitter modes for better highlighting and indentation, with grammars installed on first use
+- Eglot language-server support (starts by itself for Go and Rust)
 
 Requires Emacs 29 or later. Tested on Emacs 30.2 and 31.1.
 
@@ -17,7 +20,7 @@ Requires Emacs 29 or later. Tested on Emacs 30.2 and 31.1.
 | Path | Purpose |
 |---|---|
 | `early-init.el` | Runs before the first window: removes GUI elements, speeds up startup |
-| `init.el` | Main config: packages, defaults, server, line numbers, theme, agents |
+| `init.el` | Main config: packages, defaults, server, line numbers, theme, Git, code intelligence, agents |
 | `HANDOFF.md` | State and next steps, for continuing in a new agent session |
 | `systemd/emacs.service.d/override.conf` | Makes the systemd user service run the snap Emacs as a daemon |
 
@@ -39,7 +42,7 @@ Emacs ignores `~/.emacs.d` if a `~/.emacs` or `~/.emacs.el` file exists, so remo
 emacs
 ```
 
-The first start downloads and installs packages (gruvbox, agent-shell and their dependencies). Later starts are quick.
+The first start downloads and installs packages (gruvbox, magit, agent-shell and their dependencies). Later starts are quick.
 
 ### 3. Claude Code with agent-shell
 
@@ -62,7 +65,14 @@ In Emacs:
 - `M-x agent-shell-anthropic-start-claude-code`: start a Claude Code session directly
 - In the session: `RET` sends, `M-J` inserts a newline, `C-c C-c` interrupts, `C-c C-v` picks the model, `C-c C-m` picks the mode
 
-### 4. Optional: run Emacs as a daemon
+### 4. Git and code intelligence
+
+- `C-c g` (`magit-status`): Git status for the current repository. Press `?` there to see the commands.
+- When you open a file for a language whose tree-sitter grammar is missing, Emacs asks to download and compile it. This needs `git` and a C compiler. Grammars go to `~/.emacs.d/tree-sitter/`, which is not tracked. Emacs 31 does this itself. Older versions use the [treesit-auto](https://github.com/renzmann/treesit-auto) package.
+- Eglot connects to a language server for completion, go to definition, diagnostics and renaming. It starts by itself in Go (`gopls`) and Rust (`rust-analyzer`) files. For other languages, install the server and run `M-x eglot`.
+- In a buffer using Eglot: `C-c l r` renames, `C-c l a` shows code actions, `C-c l f` formats the buffer. `M-.` goes to a definition and `M-,` goes back.
+
+### 5. Optional: run Emacs as a daemon
 
 A daemon keeps Emacs (and its buffers) running in the background. You open and close windows with `emacsclient` without losing anything.
 

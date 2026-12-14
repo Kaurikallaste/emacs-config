@@ -2,7 +2,7 @@
 
 For an agent picking up this work, for example a Claude Code session in agent-shell. Read this and `README.md` first.
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 
 ## Goal
 
@@ -15,7 +15,7 @@ Repo: `~/.emacs.d` (git, branch `main`, pushed to a private GitHub repo `emacs-c
 | File | Contents |
 |---|---|
 | `early-init.el` | Startup speed (GC deferred, file handlers off), GUI chrome removed via `default-frame-alist` (menu bar, toolbar, scrollbars), no splash screen |
-| `init.el` | package.el with GNU, NonGNU and MELPA (GNU preferred); `use-package` with `:ensure t` by default; `custom.el` kept separate; core defaults; auto-revert; server start; line numbers; `gruvbox-dark-medium`; `~/.local/bin` on `exec-path`/`PATH`; agent-shell |
+| `init.el` | package.el with GNU, NonGNU and MELPA (GNU preferred); `use-package` with `:ensure t` by default; `custom.el` kept separate; core defaults; auto-revert; server start; line numbers; `gruvbox-dark-medium`; magit (`C-c g`); tree-sitter (built-in settings on Emacs 31+, treesit-auto on older); eglot (auto-starts in `go-ts-mode` and `rust-ts-mode`, keys under `C-c l`); `~/.local/bin` on `exec-path`/`PATH`; agent-shell |
 | `systemd/emacs.service.d/override.conf` | Copy of `~/.config/systemd/user/emacs.service.d/override.conf`: makes `emacs.service` run `/snap/bin/emacs --fg-daemon` |
 | `README.md` | Setup guide for people |
 | `HANDOFF.md` | Notes for picking the work up in a new agent session |
@@ -27,7 +27,8 @@ Conventions used in the Lisp files:
 - Built-in packages configured with `(use-package NAME :ensure nil ...)`
 - Personal functions prefixed `my-`, private variables `my--`
 - Line numbers only in `prog-mode`, `text-mode` and `conf-mode`
-- User keybindings under `C-c <letter>` (`C-c a` is `agent-shell`)
+- User keybindings under `C-c <letter>` (`C-c a` is `agent-shell`, `C-c g` is `magit-status`, `C-c l` is the eglot prefix)
+- Version-specific setup uses `:if` on `emacs-major-version`, because the config must work on both 30.2 and 31.1
 
 ## Environment
 
@@ -35,6 +36,7 @@ Conventions used in the Lisp files:
 - The user wants the daemon to be the **snap Emacs 31.1**. `emacs.service` is enabled for login with the override above.
 - **Open issue:** the daemon running now was started by hand as `emacs --daemon`, so it is **Emacs 30.2**, not the systemd service. The service itself is not running. The fix (not done yet, needs the user's OK because it closes their windows and buffers) is to stop the stray daemon and run `systemctl --user start emacs`.
 - The user works in an Emacs client frame, often inside `term` (char mode). There `C-c M-x` is `M-x`, and `C-c C-c` interrupts the program in the terminal.
+- Installed language servers: `gopls` and `rust-analyzer`. Tree-sitter grammars compile into `~/.emacs.d/tree-sitter/` (gitignored). `go` and `gomod` are installed.
 - An agent can reach the running Emacs with `emacsclient --eval '...'`. Reload the config with `emacsclient --eval '(load-file user-init-file)'`.
 
 ## agent-shell
@@ -53,9 +55,11 @@ Offered to the user, not done yet:
 
 1. Fix the daemon so it runs the snap Emacs 31.1 (see the open issue above).
 2. A desktop launcher that opens `emacsclient -c`, and `desktop-save-mode` to restore open files after a restart.
-3. Completion: vertico, orderless, marginalia, consult.
-4. Version control: magit.
-5. Code intelligence: eglot and treesit-auto.
+3. Completion: vertico, orderless, marginalia, consult. (Also corfu for in-buffer completion, which pairs well with eglot.)
+
+Done: magit, eglot, tree-sitter (2026-12-14).
+
+Uncommitted on purpose: a `my/agent-shell-emacs-config` command on `C-c e` at the end of `init.el`, added outside these sessions. It breaks the `my-` naming convention. Ask the user before renaming or committing it.
 
 ## Working agreements
 

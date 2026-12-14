@@ -95,6 +95,52 @@
   :config
   (load-theme 'gruvbox-dark-medium t))
 
+;;;; Version control
+
+;; Magit: a full Git interface.  `C-c g' opens the status buffer for the
+;; current repository; press `?' there for the list of commands.
+(use-package magit
+  :bind ("C-c g" . magit-status))
+
+;;;; Code intelligence
+
+;; Tree-sitter major modes (e.g. `python-ts-mode') parse code properly,
+;; giving better highlighting and indentation.  Both setups below use the
+;; tree-sitter mode for a language and offer to download and compile a
+;; missing grammar the first time a file needs it.
+
+;; Emacs 31+ does this itself.
+(use-package treesit
+  :ensure nil
+  :if (>= emacs-major-version 31)
+  :custom
+  (treesit-enabled-modes t)
+  (treesit-auto-install-grammar 'ask))
+
+;; Older Emacs needs the treesit-auto package.
+(use-package treesit-auto
+  :if (< emacs-major-version 31)
+  :demand t
+  :custom
+  (treesit-auto-install 'prompt)
+  :config
+  (treesit-auto-add-to-auto-mode-alist 'all)
+  (global-treesit-auto-mode 1))
+
+;; Eglot: the built-in client for language servers (completion, go to
+;; definition, rename, diagnostics).  Start it in any buffer with `M-x
+;; eglot'.  It starts on its own only in modes listed in the hook below,
+;; whose language servers are installed on this machine.
+(use-package eglot
+  :ensure nil
+  :hook ((go-ts-mode rust-ts-mode) . eglot-ensure)
+  :bind (:map eglot-mode-map
+              ("C-c l a" . eglot-code-actions)
+              ("C-c l f" . eglot-format-buffer)
+              ("C-c l r" . eglot-rename))
+  :custom
+  (eglot-autoshutdown t))       ; stop the server when its last buffer closes
+
 ;;;; Agents
 
 ;; Make user-installed tools (claude, claude-agent-acp) visible to Emacs
