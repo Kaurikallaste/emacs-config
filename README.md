@@ -21,6 +21,7 @@ Requires Emacs 29 or later. Tested on Emacs 30.2 and 31.1.
 |---|---|
 | `early-init.el` | Runs before the first window: removes GUI elements, speeds up startup |
 | `init.el` | Main config: packages, defaults, server, line numbers, theme, Git, code intelligence, agents |
+| `claude/` | Claude Code plugin loaded in every agent-shell session: skills under `claude/skills/` that describe this Emacs setup and how to work with me |
 | `systemd/emacs.service.d/override.conf` | Makes the systemd user service run the snap Emacs as a daemon |
 
 Packages install themselves from GNU ELPA, NonGNU ELPA and MELPA on first start (`elpa/` is not tracked). Settings saved through Customize go to `custom.el`, which is also not tracked.
