@@ -59,7 +59,6 @@ Offered to the user, not done yet:
 
 Done: magit, eglot, tree-sitter (2026-12-14).
 
-Uncommitted on purpose: a `my/agent-shell-emacs-config` command on `C-c e` at the end of `init.el`, added outside these sessions. It breaks the `my-` naming convention. Ask the user before renaming or committing it.
 
 ## Working agreements
 
