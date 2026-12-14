@@ -2,7 +2,7 @@
 
 ;;; Commentary:
 ;; Base configuration for general and agentic development.
-;; Requires Emacs 29+ (built-in `use-package').
+;; Written for Emacs 31.
 
 ;;; Code:
 
@@ -105,8 +105,7 @@
 ;;;; Markdown
 
 ;; markdown-mode: highlighting for .md files (headings, emphasis, links,
-;; lists), with code blocks coloured in their own language.  Works the
-;; same on Emacs 30 and 31 and needs no tree-sitter grammar.
+;; lists), with code blocks coloured in their own language.
 (use-package markdown-mode
   :custom
   (markdown-fontify-code-blocks-natively t)
@@ -115,27 +114,14 @@
 ;;;; Code intelligence
 
 ;; Tree-sitter major modes (e.g. `python-ts-mode') parse code properly,
-;; giving better highlighting and indentation.  Both setups below use the
-;; tree-sitter mode for a language and offer to download and compile a
+;; giving better highlighting and indentation.  Use the tree-sitter mode
+;; for every language that has one, and offer to download and compile a
 ;; missing grammar the first time a file needs it.
-
-;; Emacs 31+ does this itself.
 (use-package treesit
   :ensure nil
-  :if (>= emacs-major-version 31)
   :custom
   (treesit-enabled-modes t)
   (treesit-auto-install-grammar 'ask))
-
-;; Older Emacs needs the treesit-auto package.
-(use-package treesit-auto
-  :if (< emacs-major-version 31)
-  :demand t
-  :custom
-  (treesit-auto-install 'prompt)
-  :config
-  (treesit-auto-add-to-auto-mode-alist 'all)
-  (global-treesit-auto-mode 1))
 
 ;; Eglot: the built-in client for language servers (completion, go to
 ;; definition, rename, diagnostics).  Start it in any buffer with `M-x

@@ -14,7 +14,7 @@ A small Emacs configuration for general and agentic development.
 - Tree-sitter modes for better highlighting and indentation, with grammars installed on first use
 - Eglot language-server support (starts by itself for Go, Rust, PHP and TypeScript)
 
-Requires Emacs 29 or later. Tested on Emacs 30.2 and 31.1.
+Written for Emacs 31.
 
 ## Files
 
@@ -69,7 +69,7 @@ In Emacs:
 ### 4. Git and code intelligence
 
 - `C-c g` (`magit-status`): Git status for the current repository. Press `?` there to see the commands.
-- When you open a file for a language whose tree-sitter grammar is missing, Emacs asks to download and compile it. This needs `git` and a C compiler. Grammars go to `~/.emacs.d/tree-sitter/`, which is not tracked. Emacs 31 does this itself. Older versions use the [treesit-auto](https://github.com/renzmann/treesit-auto) package.
+- When you open a file for a language whose tree-sitter grammar is missing, Emacs asks to download and compile it. This needs `git` and a C compiler. Grammars go to `~/.emacs.d/tree-sitter/`, which is not tracked.
 - Eglot connects to a language server for completion, go to definition, diagnostics and renaming. It starts by itself in Go (`gopls`), Rust (`rust-analyzer`), PHP (`intelephense`) and TypeScript/TSX (`typescript-language-server`) files. For other languages, install the server and run `M-x eglot`.
 - Installing the PHP and TypeScript servers (Node.js needed, no sudo):
 
@@ -78,7 +78,6 @@ In Emacs:
   ```
 
   TypeScript projects use their own `typescript` package; the global one is only a fallback for files outside a project. It must be version 6 or older: TypeScript 7 no longer ships the `tsserver.js` that typescript-language-server needs. The free intelephense can't rename symbols (`C-c l r`); everything else works.
-- Emacs 30 and 31 share the grammars in `~/.emacs.d/tree-sitter/`. A grammar compiled for 31 can be too new for 30: the PHP one breaks highlighting in Emacs 30's PHP mode.
 - In a buffer using Eglot: `C-c l r` renames, `C-c l a` shows code actions, `C-c l f` formats the buffer. `M-.` goes to a definition and `M-,` goes back.
 
 ### 5. Optional: run Emacs as a daemon
@@ -92,7 +91,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now emacs
 ```
 
-The override runs `/snap/bin/emacs`. If you use a distribution Emacs instead, skip the override: the stock `emacs.service` runs `/usr/bin/emacs`.
+The override runs the snap Emacs 31 (`/snap/bin/emacs`).
 
 Open a window with:
 
@@ -102,7 +101,7 @@ emacsclient -c
 
 Close windows with `C-x 5 0`; the daemon keeps running. Stop it with `systemctl --user stop emacs`.
 
-If both `/usr/bin/emacs` and the snap are installed, plain `emacs` and `emacsclient` may resolve to `/usr/bin`. Starting a daemon by hand with `emacs --daemon` then runs the distribution Emacs, not the snap.
+If a distribution Emacs is also installed, plain `emacs` may resolve to `/usr/bin/emacs`, an older version. Start the daemon through systemd, or with `/snap/bin/emacs --daemon`, not with plain `emacs --daemon`.
 
 ## Using Emacs inside a terminal
 
