@@ -1,88 +1,45 @@
 # Emacs config
 
-A small Emacs configuration for general and agentic development.
+Setup guide for this Emacs configuration.
 
-- No menu bar, toolbar or scrollbars; new windows open at 200×70 characters
-- Line numbers in code, text and config files
-- Gruvbox dark theme (`gruvbox-dark-medium`)
-- Sensible defaults: no backup or lock files, spaces instead of tabs, `y`/`n` answers, saved history and cursor positions
-- Auto-revert, so files changed on disk (for example by an agent) reload automatically
-- Starts a server automatically for `emacsclient`
-- [agent-shell](https://github.com/xenodium/agent-shell) for Claude Code inside Emacs (`C-c a`)
-- [Magit](https://magit.vc) for Git (`C-c g`)
-- Markdown highlighting, with code blocks coloured in their own language
-- Tree-sitter modes for better highlighting and indentation, with grammars installed on first use
-- Eglot language-server support (starts by itself for Go, Rust, PHP and TypeScript)
+## Requirements
 
-Written for Emacs 31.
+- Emacs 31 (the snap: `sudo snap install emacs --classic`)
+- `git` and a C compiler, for tree-sitter grammars
+- Node.js and npm, for Claude Code and the language servers
 
-## Files
-
-| Path | Purpose |
-|---|---|
-| `early-init.el` | Runs before the first window: removes GUI elements, speeds up startup |
-| `init.el` | Main config: packages, defaults, server, line numbers, theme, Git, code intelligence, agents |
-| `claude/` | Claude Code plugin loaded in every agent-shell session: skills under `claude/skills/` on how to work with me while I develop in Emacs |
-| `systemd/emacs.service.d/override.conf` | Makes the systemd user service run the snap Emacs as a daemon |
-
-Packages install themselves from GNU ELPA, NonGNU ELPA and MELPA on first start (`elpa/` is not tracked). Settings saved through Customize go to `custom.el`, which is also not tracked.
-
-## Setup
-
-### 1. Clone the config
+## 1. Clone the config
 
 ```sh
-git clone <this-repo> ~/.emacs.d
+git clone git@github.com:Kaurikallaste/emacs-config.git ~/.emacs.d
 ```
 
-Emacs ignores `~/.emacs.d` if a `~/.emacs` or `~/.emacs.el` file exists, so remove those first. When both `~/.emacs.d` and `~/.config/emacs` exist, Emacs uses `~/.emacs.d`.
+Remove `~/.emacs` and `~/.emacs.el` if they exist; Emacs ignores `~/.emacs.d` when either is present.
 
-### 2. Start Emacs
-
-```sh
-emacs
-```
-
-The first start downloads and installs packages (gruvbox, magit, agent-shell and their dependencies). Later starts are quick.
-
-### 3. Claude Code with agent-shell
-
-agent-shell talks to Claude Code through an ACP adapter. You need Node.js and the Claude Code CLI.
+## 2. Install Claude Code and the agent-shell adapter
 
 ```sh
-# Claude Code CLI (log in once; agent-shell reuses this login)
+# Claude Code CLI: run once and log in; agent-shell reuses this login
 claude
 
-# The ACP adapter, installed into ~/.local (no sudo)
+# ACP adapter for agent-shell, installed into ~/.local (no sudo)
 npm install -g --prefix ~/.local @agentclientprotocol/claude-agent-acp
-which claude-agent-acp   # should print ~/.local/bin/claude-agent-acp
 ```
 
-`init.el` adds `~/.local/bin` to Emacs's `exec-path` and `PATH`, so this works even when Emacs runs as a daemon.
+## 3. Install language servers
 
-In Emacs:
+```sh
+# PHP and TypeScript (keep typescript at 6: version 7 has no tsserver.js)
+npm install -g --prefix ~/.local intelephense typescript@6 typescript-language-server
 
-- `C-c a` (`agent-shell`): start or switch to an agent session (`C-u C-c a` for a new one)
-- `M-x agent-shell-anthropic-start-claude-code`: start a Claude Code session directly
-- In the session: `RET` sends, `M-J` inserts a newline, `C-c C-c` interrupts, `C-c C-v` picks the model, `C-c C-m` picks the mode
+# Go and Rust
+go install golang.org/x/tools/gopls@latest
+rustup component add rust-analyzer
+```
 
-### 4. Git and code intelligence
+Install only the ones you need.
 
-- `C-c g` (`magit-status`): Git status for the current repository. Press `?` there to see the commands.
-- When you open a file for a language whose tree-sitter grammar is missing, Emacs asks to download and compile it. This needs `git` and a C compiler. Grammars go to `~/.emacs.d/tree-sitter/`, which is not tracked.
-- Eglot connects to a language server for completion, go to definition, diagnostics and renaming. It starts by itself in Go (`gopls`), Rust (`rust-analyzer`), PHP (`intelephense`) and TypeScript/TSX (`typescript-language-server`) files. For other languages, install the server and run `M-x eglot`.
-- Installing the PHP and TypeScript servers (Node.js needed, no sudo):
-
-  ```sh
-  npm install -g --prefix ~/.local intelephense typescript@6 typescript-language-server
-  ```
-
-  TypeScript projects use their own `typescript` package; the global one is only a fallback for files outside a project. It must be version 6 or older: TypeScript 7 no longer ships the `tsserver.js` that typescript-language-server needs. The free intelephense can't rename symbols (`C-c l r`); everything else works.
-- In a buffer using Eglot: `C-c l r` renames, `C-c l a` shows code actions, `C-c l f` formats the buffer. `M-.` goes to a definition and `M-,` goes back.
-
-### 5. Optional: run Emacs as a daemon
-
-A daemon keeps Emacs (and its buffers) running in the background. You open and close windows with `emacsclient` without losing anything.
+## 4. Run Emacs as a daemon
 
 ```sh
 mkdir -p ~/.config/systemd/user/emacs.service.d
@@ -91,31 +48,23 @@ systemctl --user daemon-reload
 systemctl --user enable --now emacs
 ```
 
-The override runs the snap Emacs 31 (`/snap/bin/emacs`).
+The override makes the service run the snap Emacs. If a distribution Emacs is also installed, don't start the daemon with plain `emacs --daemon`: that may be the older `/usr/bin/emacs`.
 
-Open a window with:
+The first start downloads and installs the packages, which takes a minute. Follow it with `journalctl --user -u emacs -f`.
+
+## 5. Open Emacs
 
 ```sh
 emacsclient -c
 ```
 
-Close windows with `C-x 5 0`; the daemon keeps running. Stop it with `systemctl --user stop emacs`.
+Tree-sitter grammars are downloaded and compiled the first time you open a file that needs one; Emacs asks first.
 
-If a distribution Emacs is also installed, plain `emacs` may resolve to `/usr/bin/emacs`, an older version. Start the daemon through systemd, or with `/snap/bin/emacs --daemon`, not with plain `emacs --daemon`.
-
-## Using Emacs inside a terminal
-
-In `term`/`ansi-term` char mode almost every key goes to the program in the terminal. `C-c` reaches Emacs:
-
-- `C-c M-x`: `M-x`
-- `C-c` acts like `C-x`: `C-c o`, `C-c b`, `C-c C-f`
-- `C-c C-j`: line mode (normal Emacs keys); `C-c C-k`: back to char mode
-- `C-c C-c` sends an interrupt to the program in the terminal
-
-## Reloading the config
+## Updating
 
 ```sh
+git -C ~/.emacs.d pull
 emacsclient --eval '(load-file user-init-file)'
 ```
 
-Changes to `early-init.el` only take full effect after a restart.
+Changes to `early-init.el` need a restart: `systemctl --user restart emacs`.
