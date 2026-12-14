@@ -133,13 +133,34 @@
 ;; whose language servers are installed on this machine.
 (use-package eglot
   :ensure nil
-  :hook ((go-ts-mode rust-ts-mode) . eglot-ensure)
+  :hook ((go-ts-mode rust-ts-mode php-ts-mode typescript-ts-mode tsx-ts-mode)
+         . eglot-ensure)
   :bind (:map eglot-mode-map
               ("C-c l a" . eglot-code-actions)
               ("C-c l f" . eglot-format-buffer)
               ("C-c l r" . eglot-rename))
   :custom
-  (eglot-autoshutdown t))       ; stop the server when its last buffer closes
+  (eglot-autoshutdown t)        ; stop the server when its last buffer closes
+  :config
+  ;; PHP: use intelephense, which eglot doesn't list by default.
+  ;;   npm install -g --prefix ~/.local intelephense
+  (add-to-list 'eglot-server-programs
+               '((php-mode phps-mode php-ts-mode) . ("intelephense" "--stdio")))
+  ;; TypeScript/JavaScript: a project's own `typescript' package is used
+  ;; when present; otherwise fall back to the global one.
+  ;;   npm install -g --prefix ~/.local typescript typescript-language-server
+  (add-to-list 'eglot-server-programs
+               `(((js-mode :language-id "javascript")
+                  (js-ts-mode :language-id "javascript")
+                  (tsx-ts-mode :language-id "typescriptreact")
+                  (typescript-ts-mode :language-id "typescript")
+                  (typescript-mode :language-id "typescript"))
+                 . ("typescript-language-server" "--stdio"
+                    :initializationOptions
+                    (:tsserver
+                     (:fallbackPath
+                      ,(expand-file-name
+                        "~/.local/lib/node_modules/typescript/lib")))))))
 
 ;;;; Agents
 
