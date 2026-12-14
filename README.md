@@ -2,7 +2,7 @@
 
 A small Emacs configuration for general and agentic development.
 
-- No menu bar, toolbar or scrollbars
+- No menu bar, toolbar or scrollbars; new windows open at 200×70 characters
 - Line numbers in code, text and config files
 - Gruvbox dark theme (`gruvbox-dark-medium`)
 - Sensible defaults: no backup or lock files, spaces instead of tabs, `y`/`n` answers, saved history and cursor positions

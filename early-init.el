@@ -26,6 +26,10 @@
 (push '(tool-bar-lines . 0) default-frame-alist)
 (push '(vertical-scroll-bars) default-frame-alist)
 (push '(horizontal-scroll-bars) default-frame-alist)
+;; Default size of new frames (including `emacsclient -c'), in columns
+;; and rows of the default font.
+(push '(width . 200) default-frame-alist)
+(push '(height . 70) default-frame-alist)
 (setq menu-bar-mode nil
       tool-bar-mode nil
       scroll-bar-mode nil)

@@ -14,7 +14,7 @@ Repo: `~/.emacs.d` (git, branch `main`, pushed to a private GitHub repo `emacs-c
 
 | File | Contents |
 |---|---|
-| `early-init.el` | Startup speed (GC deferred, file handlers off), GUI chrome removed via `default-frame-alist` (menu bar, toolbar, scrollbars), no splash screen |
+| `early-init.el` | Startup speed (GC deferred, file handlers off), GUI chrome removed and default frame size (200×70) set via `default-frame-alist`, no splash screen |
 | `init.el` | package.el with GNU, NonGNU and MELPA (GNU preferred); `use-package` with `:ensure t` by default; `custom.el` kept separate; core defaults; auto-revert; server start; line numbers; `gruvbox-dark-medium`; magit (`C-c g`); tree-sitter (built-in settings on Emacs 31+, treesit-auto on older); eglot (auto-starts in `go-ts-mode` and `rust-ts-mode`, keys under `C-c l`); `~/.local/bin` on `exec-path`/`PATH`; agent-shell |
 | `systemd/emacs.service.d/override.conf` | Copy of `~/.config/systemd/user/emacs.service.d/override.conf`: makes `emacs.service` run `/snap/bin/emacs --fg-daemon` |
 | `README.md` | Setup guide for people |
