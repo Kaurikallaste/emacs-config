@@ -186,6 +186,17 @@
 
 ;;;; Completion
 
+;; Fido: a vertical list of matches under the minibuffer prompt (M-x,
+;; C-x C-f, C-x b), with fuzzy matching.  RET picks the highlighted
+;; match, C-n/C-p move, M-j takes exactly what was typed (e.g. a new
+;; file name).  `completions-detailed' adds docs and info beside matches.
+(use-package icomplete
+  :ensure nil
+  :custom
+  (completions-detailed t)
+  :init
+  (fido-vertical-mode 1))
+
 ;; Corfu: a completion popup at point while typing, fed by eglot (or any
 ;; mode with completion).  TAB/RET insert, C-n/C-p or arrows move, C-g
 ;; closes.  The popupinfo extension shows docs next to the candidate.
