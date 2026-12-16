@@ -45,6 +45,8 @@
   ;; Files
   (make-backup-files nil)
   (auto-save-default t)
+  (auto-save-file-name-transforms
+   `((".*" ,(locate-user-emacs-file "auto-save/") t)))
   (create-lockfiles nil)
   (global-auto-revert-non-file-buffers t)
   ;; Editing
@@ -58,6 +60,7 @@
   (scroll-conservatively 101)
   (scroll-margin 2)
   :config
+  (make-directory (locate-user-emacs-file "auto-save/") t)
   (global-auto-revert-mode 1)   ; pick up changes made on disk (e.g. by agents)
   (column-number-mode 1)
   (show-paren-mode 1)
@@ -152,6 +155,34 @@
   (org-agenda-files '("~/org"))
   (org-capture-templates
    '(("t" "Todo" entry (file "") "* TODO %?\n  %U"))))
+
+;;;; Evil
+
+;; Vim keys everywhere.  evil-collection adds them to magit, dired,
+;; ibuffer and friends; evil-org to Org and the agenda.  agent-shell and
+;; term start in insert state so typing goes straight through.
+(use-package evil
+  ;; NonGNU's 1.15.0 errors on Emacs 31 (void `evil-mode-buffers', evil#1983).
+  :pin melpa
+  :init
+  (setq evil-want-keybinding nil
+        evil-undo-system 'undo-redo)
+  :config
+  (evil-set-initial-state 'agent-shell-mode 'insert)
+  (evil-set-initial-state 'term-mode 'insert)
+  (evil-mode 1))
+
+(use-package evil-collection
+  :after evil
+  :config
+  (evil-collection-init))
+
+(use-package evil-org
+  :after (evil org)
+  :hook (org-mode . evil-org-mode)
+  :config
+  (require 'evil-org-agenda)
+  (evil-org-agenda-set-keys))
 
 ;;;; Code intelligence
 
@@ -248,12 +279,50 @@
 ;;   npm install -g --prefix ~/.local @agentclientprotocol/claude-agent-acp
 (use-package agent-shell
   :commands (agent-shell agent-shell-anthropic-start-claude-code)
-  :bind ("C-c a" . agent-shell)
+  :bind (("C-c a" . agent-shell)
+         ("C-c s" . agent-shell-switch-buffer)
+         ("C-c w" . my/agent-shell-ticket-worktree))
+  :init
+  (defun my/agent-shell-ticket-worktree (ticket)
+    "Start an agent shell in a new git worktree and branch named TICKET."
+    (interactive "sTicket key: ")
+    (require 'agent-shell-worktree)
+    (let (path)
+      (cl-letf (((symbol-function 'agent-shell-worktree--generate-name)
+                 (lambda () ticket))
+                ((symbol-function 'read-directory-name)
+                 (lambda (_prompt default &rest _) (setq path default))))
+        (agent-shell-new-worktree-shell))
+      (agent-shell-insert :text (format "Work on Jira ticket %s." ticket)
+                          :shell-buffer (seq-first (agent-shell-project-buffers path)))))
   :config
   ;; Reuse the Claude Code CLI login (subscription), no API key needed.
   (setq agent-shell-anthropic-authentication
         (agent-shell-anthropic-make-authentication :login t))
   (setq agent-shell-markdown-image-max-width 0.2)
+  (setq agent-shell-persistent-prompt-enabled nil)
+  (add-to-list 'global-mode-string
+               '(:eval (when-let* ((statuses (mapcar (lambda (b) (agent-shell-status :shell-buffer b))
+                                                     (agent-shell-buffers))))
+                         (concat " AI:"
+                                 (mapconcat (lambda (s)
+                                              (propertize (format " %d %s" (seq-count (apply-partially #'eq s) statuses) s)
+                                                          'face (pcase s
+                                                                  ('busy 'agent-shell-warning)
+                                                                  ('ready 'agent-shell-success)
+                                                                  ('blocked '(:foreground "black" :background "red"))
+                                                                  (_ 'agent-shell-error))))
+                                            (seq-uniq statuses)
+                                            ",")
+                                 " "))))
+  ;; Statuses change in background shells, which doesn't redraw other windows.
+  (run-with-timer 2 2 #'force-mode-line-update t)
+  ;; evil-collection makes insert-state RET a newline; submit instead
+  ;; (S-RET still inserts a newline).
+  (with-eval-after-load 'evil-collection-agent-shell
+    (evil-define-key 'insert agent-shell-mode-map
+      (kbd "RET") #'shell-maker-submit
+      (kbd "<return>") #'shell-maker-submit))
   ;; Load the plugin in ~/.emacs.d/claude/ (skills on how to work with me
   ;; in Emacs) in every Claude session, whatever its directory.
   ;; claude-agent-acp passes `_meta.claudeCode.options' to the Agent SDK.
