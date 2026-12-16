@@ -171,6 +171,17 @@
   :config
   (evil-set-initial-state 'agent-shell-mode 'insert)
   (evil-set-initial-state 'term-mode 'insert)
+  (defun my/goto-definition-or-references ()
+    "Go to the definition, or list its references when already on it."
+    (interactive)
+    (let ((buffer (current-buffer))
+          (bounds (bounds-of-thing-at-point 'symbol)))
+      (evil-goto-definition)
+      (when (and bounds
+                 (eq (current-buffer) buffer)
+                 (<= (car bounds) (point) (cdr bounds)))
+        (xref-find-references (xref-backend-identifier-at-point (xref-find-backend))))))
+  (evil-define-key 'motion 'global "gd" #'my/goto-definition-or-references)
   (evil-mode 1))
 
 (use-package evil-collection
