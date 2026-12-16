@@ -16,6 +16,8 @@
 /projects
 /projects.eld
 /bookmarks
+/.emacs.desktop
+/.emacs.desktop.lock
 *.elc
 *~
 \#*\#

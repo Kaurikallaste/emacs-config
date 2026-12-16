@@ -84,6 +84,24 @@
     (unless (server-running-p)
       (server-start))))
 
+;;;; Session
+
+;; Reopen last session's buffers when Emacs starts.  Run as a daemon
+;; (open windows with `emacsclient -c'), buffers already outlive their
+;; windows; this brings them back after the daemon restarts, e.g. after
+;; a reboot.  A daemon starts with no window, so only buffers come back,
+;; not the window layout.  Saved to ~/.emacs.d/.emacs.desktop.
+(use-package desktop
+  :ensure nil
+  :custom
+  ;; Always save without asking; a daemon has nowhere to show the prompt.
+  (desktop-save t)
+  ;; Load the saved session even if a crashed Emacs left its lock behind,
+  ;; but not while another running Emacs holds it.
+  (desktop-load-locked-desktop 'check-pid)
+  :config
+  (desktop-save-mode 1))
+
 ;;;; Line numbers
 
 (use-package display-line-numbers
