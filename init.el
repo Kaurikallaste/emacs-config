@@ -95,6 +95,8 @@
   :config
   (load-theme 'gruvbox-dark-medium t))
 
+(set-face-attribute 'default nil :font "JetBrains Mono-11")
+
 ;;;; Buffers
 
 ;; ibuffer on C-x C-b: buffers grouped by kind, with internal *...* log
@@ -136,6 +138,20 @@
   :custom
   (markdown-fontify-code-blocks-natively t)
   (markdown-header-scaling t))
+
+;;;; Org
+
+;; `C-c o c' captures a TODO into ~/org/todo.org; `C-c o a' opens the
+;; agenda (press `t' there for every TODO in ~/org).
+(use-package org
+  :ensure nil
+  :bind (("C-c o a" . org-agenda)
+         ("C-c o c" . org-capture))
+  :custom
+  (org-default-notes-file "~/org/todo.org")
+  (org-agenda-files '("~/org"))
+  (org-capture-templates
+   '(("t" "Todo" entry (file "") "* TODO %?\n  %U"))))
 
 ;;;; Code intelligence
 
@@ -218,10 +234,14 @@
 
 ;; Make user-installed tools (claude, claude-agent-acp) visible to Emacs
 ;; even when started as a daemon with a minimal environment.
-(let ((local-bin (expand-file-name "~/.local/bin")))
-  (add-to-list 'exec-path local-bin)
-  (unless (member local-bin (split-string (or (getenv "PATH") "") path-separator))
-    (setenv "PATH" (concat local-bin path-separator (getenv "PATH")))))
+;; claude-agent-acp needs nvm's node; the system one (v18) is too old.
+(dolist (bin (list (car (last (sort (file-expand-wildcards "~/.nvm/versions/node/v*/bin" t)
+                                    #'string-version-lessp)))
+                   (expand-file-name "~/.local/bin")))
+  (when bin
+    (add-to-list 'exec-path bin)
+    (unless (member bin (split-string (or (getenv "PATH") "") path-separator))
+      (setenv "PATH" (concat bin path-separator (getenv "PATH"))))))
 
 ;; agent-shell: chat with coding agents over ACP (Agent Client Protocol).
 ;; Claude Code needs the adapter:
