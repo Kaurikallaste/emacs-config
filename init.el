@@ -134,6 +134,42 @@
 (use-package magit
   :bind ("C-c g" . magit-status))
 
+;; `M-x my/config-pull' fetches this config from its git remote and
+;; fast-forwards to it.  It refuses to merge, so local commits or
+;; uncommitted edits are never touched; git's output goes to the
+;; *config-pull* buffer.  Restart Emacs afterwards to load the changes.
+(defun my/config-pull ()
+  "Pull updates to this Emacs config from its git remote (fast-forward only)."
+  (interactive)
+  (let* ((default-directory user-emacs-directory)
+         (buf (get-buffer-create "*config-pull*"))
+         (old (string-trim (shell-command-to-string "git rev-parse HEAD"))))
+    (with-current-buffer buf
+      (let ((inhibit-read-only t)) (erase-buffer))
+      (special-mode))
+    (message "Pulling config...")
+    (make-process
+     :name "config-pull"
+     :buffer buf
+     :command '("git" "pull" "--ff-only")
+     :sentinel
+     (lambda (proc _event)
+       (when (memq (process-status proc) '(exit signal))
+         (let* ((default-directory user-emacs-directory)
+                (new (string-trim (shell-command-to-string "git rev-parse HEAD")))
+                (count (string-trim
+                        (shell-command-to-string
+                         (format "git rev-list --count %s..%s" old new)))))
+           (cond
+            ((/= (process-exit-status proc) 0)
+             (display-buffer buf)
+             (message "Config pull failed; see *config-pull*."))
+            ((equal old new)
+             (message "Config already up to date."))
+            (t
+             (message "Pulled %s commit%s; restart Emacs to load them."
+                      count (if (equal count "1") "" "s"))))))))))
+
 ;;;; Markdown
 
 ;; markdown-mode: highlighting for .md files (headings, emphasis, links,
