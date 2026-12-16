@@ -26,10 +26,18 @@ When you mention code, use `path:line` so the user can jump to it.
 
 - `C-c g`: magit status. `C-c l r` rename, `C-c l a` code actions, `C-c l f` format (eglot). `M-.` goes to a definition, `M-,` goes back.
 - Tree-sitter modes and eglot language servers for Go, Rust, PHP and TypeScript.
-- Files reload automatically when they change on disk, so edits you make show up in their open buffers.
+- Files reload automatically when they change on disk, but magit blob buffers such as `FILE.~{index}~` do not.
 - `C-c a` opens agent-shell, `C-u C-c a` a new session.
 - When agent-shell starts from a file buffer, it adds context to the prompt (marked files, the region, an error at point, or the current line as `file:LINE`). A bare `file:LINE` at the top of a prompt usually comes from this, not from the user.
 - The user often works in `term` in char mode. There `C-c M-x` is `M-x`, and `C-c C-c` interrupts the program in the terminal.
+
+## Reload after every edit
+
+After you edit a file, without being asked, revert every open buffer showing it, magit blob buffers included (when you stage after editing, reverting `FILE.~{index}~` shows the new staged copy):
+
+```
+emacsclient --eval '(dolist (b (buffer-list)) (when (string-match-p "NAME" (buffer-name b)) (with-current-buffer b (revert-buffer t t t))))'
+```
 
 ## Care
 
