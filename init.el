@@ -54,6 +54,7 @@
   (tab-width 4)
   (require-final-newline t)
   (sentence-end-double-space nil)
+  (xref-search-program 'ripgrep)
   ;; UI
   (use-short-answers t)
   (ring-bell-function #'ignore)
