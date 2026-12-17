@@ -29,7 +29,7 @@ When you mention code, use `path:line` so the user can jump to it.
 - Files reload automatically when they change on disk, but magit blob buffers such as `FILE.~{index}~` do not.
 - `C-c a` opens agent-shell, `C-u C-c a` a new session.
 - When agent-shell starts from a file buffer, it adds context to the prompt (marked files, the region, an error at point, or the current line as `file:LINE`). A bare `file:LINE` at the top of a prompt usually comes from this, not from the user.
-- The user often works in `term` in char mode. There `C-c M-x` is `M-x`, and `C-c C-c` interrupts the program in the terminal.
+- The user works in terminals inside Emacs: `eat` (`M-x eat`, `M-x eat-project`) and sometimes `term`. In eat's default semi-char mode, `C-c`/`C-x` reach Emacs, `C-c C-c` interrupts the program, and `C-c C-e` switches to emacs mode for copying. In `term` char mode, `C-c M-x` is `M-x`.
 
 ## Reload after every edit
 

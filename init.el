@@ -211,11 +211,17 @@
   (org-capture-templates
    '(("t" "Todo" entry (file "") "* TODO %?\n  %U"))))
 
+;;;; Terminal
+
+;; eat: a fast terminal emulator in pure elisp.  `M-x eat' opens one,
+;; `M-x eat-project' one in the project root.
+(use-package eat)
+
 ;;;; Evil
 
 ;; Vim keys everywhere.  evil-collection adds them to magit, dired,
-;; ibuffer and friends; evil-org to Org and the agenda.  agent-shell and
-;; term start in insert state so typing goes straight through.
+;; ibuffer and friends; evil-org to Org and the agenda.  agent-shell,
+;; term and eat start in insert state so typing goes straight through.
 (use-package evil
   ;; NonGNU's 1.15.0 errors on Emacs 31 (void `evil-mode-buffers', evil#1983).
   :pin melpa
@@ -225,6 +231,7 @@
   :config
   (evil-set-initial-state 'agent-shell-mode 'insert)
   (evil-set-initial-state 'term-mode 'insert)
+  (evil-set-initial-state 'eat-mode 'insert)
   (defun my/goto-definition-or-references ()
     "Go to the definition, or list its references when already on it."
     (interactive)
