@@ -24,6 +24,10 @@ claude
 
 # ACP adapter for agent-shell, installed into ~/.local (no sudo)
 npm install -g --prefix ~/.local @agentclientprotocol/claude-agent-acp
+
+# Optional: renders ```mermaid blocks in agent-shell replies as images
+# (downloads a headless Chromium, about 150 MB)
+npm install -g --prefix ~/.local @mermaid-js/mermaid-cli
 ```
 
 ## 3. Install language servers
